@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14532d"><meta name="description" content="Simple thali and tiffin delivery manager">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Thali Manager</title>
+</head>
+<body>
+  <header class="topbar"><div><div class="eyebrow">DAILY OPERATIONS</div><h1>Thali Manager</h1></div><div class="top-actions"><span id="connection" class="pill">Checking…</span><button id="syncBtn" class="icon-btn" title="Sync now" aria-label="Sync now">↻</button><button id="logoutBtn" type="button">
+    Logout
+</button></div></header>
+  <main>
+    <section id="authView" class="panel auth-panel">
+      <h2>Welcome</h2><p class="muted">Sign in to sync your business data across devices. First sign-in requires internet.</p>
+      <label>Email<input id="email" type="email" autocomplete="username" placeholder="you@example.com"></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>
+      <div class="button-row"><button id="signInBtn" class="primary">Sign in</button><button id="signUpBtn" class="secondary">Create account</button></div>
+    <button id="logoutBtn" type="button">
+    Logout
+</button>
+      <p id="authMsg" class="notice" role="status"></p>
+      <details><summary>Setup required before first use</summary><p>Deploy this project, create a Supabase project, run the included <code>supabase-schema.sql</code>, then enter the Supabase URL and anon key in <code>config.js</code>.</p></details>
+    </section>
+
+    <section id="appView" hidden>
+      <section class="summary-grid">
+        <article class="metric"><span>Today's orders</span><strong id="metricOrders">0</strong></article>
+        <article class="metric"><span>Total thalis</span><strong id="metricThalis">0</strong></article>
+        <article class="metric"><span>Pending delivery</span><strong id="metricPending">0</strong></article>
+        <article class="metric"><span>Pending payment</span><strong id="metricDue">₹0</strong></article>
+      </section>
+      <nav class="tabs" aria-label="Main sections">
+        <button class="tab active" data-tab="today">Today</button><button class="tab" data-tab="quick">Quick entry</button><button class="tab" data-tab="customers">Customers</button><button class="tab" data-tab="reports">Reports</button>
+      </nav>
+
+      <section id="tab-today" class="tab-panel">
+        <div class="section-head"><div><h2>Today's deliveries</h2><p class="muted" id="todayDate"></p></div><div class="button-row"><button id="generateMonthlyBtn" class="secondary small">Generate monthly</button><button id="addOrderBtn" class="primary small">+ Add order</button></div></div>
+        <div id="todayList" class="stack"></div>
+      </section>
+
+      <section id="tab-quick" class="tab-panel" hidden>
+        <h2>Quick text entry</h2><p class="muted">Write naturally. Review the extracted details before saving. Example: Rajesh, Sector 45, today 1:30 pm, 3 thali, 2 veg, 1 non-veg, ₹450 paid.</p>
+        <label>Delivery message<textarea id="quickText" rows="4" placeholder="Customer, location, date, time, quantity, veg/non-veg, payment…"></textarea></label>
+        <button id="parseBtn" class="primary full">Extract details</button>
+        <div id="parseResult" class="panel inset" hidden></div>
+        <p class="small muted">This first version uses predictable text parsing, not paid AI. Check the preview carefully; ambiguous dates or names should be corrected before saving.</p>
+      </section>
+
+      <section id="tab-customers" class="tab-panel" hidden>
+        <div class="section-head"><div><h2>Customers</h2><p class="muted">Save regular customer details once.</p></div><button id="addCustomerBtn" class="primary small">+ Customer</button></div>
+        <input id="customerSearch" class="search" placeholder="Search name, phone or area…">
+        <div id="customerList" class="stack"></div>
+      </section>
+
+      <section id="tab-reports" class="tab-panel" hidden>
+        <h2>Reports</h2><div class="panel"><label>Month<input id="reportMonth" type="month"></label><div id="reportSummary" class="report-grid"></div><button id="exportBtn" class="secondary full">Export deliveries as CSV</button></div>
+      </section>
+    </section>
+  </main>
+
+  <nav id="bottomNav" class="bottom-nav" hidden><button data-tab="today" class="active"><span>▦</span>Today</button><button data-tab="quick"><span>✎</span>Quick</button><button data-tab="customers"><span>♙</span>Customers</button><button data-tab="reports"><span>▤</span>Reports</button></nav>
+
+  <dialog id="customerDialog"><form id="customerForm" method="dialog"><div class="dialog-head"><h2 id="customerDialogTitle">Add customer</h2><button type="button" class="icon-btn" data-close="customerDialog">✕</button></div><input type="hidden" id="customerId"><label>Name *<input id="cName" required></label><label>Phone<input id="cPhone" inputmode="tel"></label><label>Full address / location<input id="cAddress"></label><label>Google Maps link<input id="cMap" type="url" placeholder="https://maps.google.com/…"></label><div class="two-col"><label>Usual time<input id="cTime" type="time"></label><label>Usual thalis<input id="cQty" type="number" min="1" value="1"></label></div><div class="two-col"><label>Veg thalis<input id="cVeg" type="number" min="0" value="1"></label><label>Non-veg thalis<input id="cNonveg" type="number" min="0" value="0"></label></div><label>Customer type<select id="cType"><option value="monthly">Monthly subscription</option><option value="on_demand">On demand</option></select></label><label>Monthly payment status<select id="cPayment"><option value="pending">Pending</option><option value="paid">Paid</option><option value="not_applicable">Not applicable</option></select></label><label>Notes / preferences<textarea id="cNotes" rows="2" placeholder="No onion, less spicy, call before arrival…"></textarea></label><label class="check"><input id="cActive" type="checkbox" checked> Active customer</label><div class="button-row"><button type="button" class="secondary" data-close="customerDialog">Cancel</button><button type="submit" class="primary">Save customer</button></div></form></dialog>
+
+  <dialog id="orderDialog"><form id="orderForm" method="dialog"><div class="dialog-head"><h2 id="orderDialogTitle">Add delivery</h2><button type="button" class="icon-btn" data-close="orderDialog">✕</button></div><input type="hidden" id="orderId"><label>Customer name *<input id="oName" required list="customerOptions"><datalist id="customerOptions"></datalist></label><label>Location<input id="oAddress"></label><label>Google Maps link<input id="oMap" type="url"></label><div class="two-col"><label>Date<input id="oDate" type="date" required></label><label>Delivery time<input id="oTime" type="time"></label></div><div class="three-col"><label>Total<input id="oQty" type="number" min="1" value="1" required></label><label>Veg<input id="oVeg" type="number" min="0" value="1"></label><label>Non-veg<input id="oNonveg" type="number" min="0" value="0"></label></div><div class="two-col"><label>Amount (₹)<input id="oAmount" type="number" min="0" step="0.01" value="0"></label><label>Payment<select id="oPayment"><option value="pending">Pending</option><option value="paid">Paid</option><option value="subscription">Monthly subscription</option><option value="not_applicable">Not applicable</option></select></label></div><label>Notes<textarea id="oNotes" rows="2"></textarea></label><label>Status<select id="oStatus"><option value="pending">Pending delivery</option><option value="delivered">Delivered</option><option value="skipped">Skipped</option></select></label><div class="button-row"><button type="button" class="secondary" data-close="orderDialog">Cancel</button><button type="submit" class="primary">Save delivery</button></div></form></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+</body></html>

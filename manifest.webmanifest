@@ -1,0 +1,9 @@
+{
+  "name": "Thali Manager",
+  "short_name": "Thali",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f4",
+  "theme_color": "#14532d",
+  "description": "Manage thali customers, deliveries and payments"
+}
